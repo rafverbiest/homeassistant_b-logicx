@@ -3,7 +3,7 @@ layout: default
 lang: nl
 title: "Installatie"
 description: "Installeren via HACS of met de hand, en daarna de gateway toevoegen."
-last_modified_at: 2026-11-21
+last_modified_at: 2026-11-23
 alternate: /Installation.html
 permalink: /Installatie.html
 ---
@@ -12,19 +12,12 @@ permalink: /Installatie.html
 
 ## Via HACS (aanbevolen)
 
-1. Installeer [HACS](https://hacs.xyz/) als je dat nog niet hebt (niet meer nodig vanaf Home Assistant 2026.11!)
-2. In Home Assistant: **HACS** (**marketplace** in >2026.11) → rechtsboven **⋮** → **Custom repositories**.
-3. Repository-URL:
+Vanaf Home Assistant 2026.11 staat HACS in Home Assistant zelf, onder **Instellingen → Marketplace**. Op oudere versies installeer je eerst [HACS](https://hacs.xyz/).
 
-   ```text
-   https://github.com/rafverbiest/homeassistant_b-logicx
-   ```
-
-   Categorie: **Integration**
-4. **Add** → zoek **B-Logicx** → **Download**.
-5. **Herstart** Home Assistant.
-6. **Instellingen → Apparaten en diensten → Integratie toevoegen → B-Logicx**.
-7. Vul het **IP-adres** van de NWM / NWX in (standaardpoort `10001`).
+1. Zoek **B-Logicx** en kies **Download**.
+2. **Herstart** Home Assistant.
+3. **Instellingen → Apparaten en diensten → Integratie toevoegen → B-Logicx**.
+4. Vul het **IP-adres** van de NWM / NWX in (standaardpoort `10001`).
 
 Antwoordt een gateway, kies die. Anders vul je het adres zelf in.
 
@@ -32,18 +25,25 @@ Antwoordt een gateway, kies die. Anders vul je het adres zelf in.
 
 Zie ook de [README](https://github.com/rafverbiest/homeassistant_b-logicx#installeren).
 
+### Staat het er niet bij
+
+Voeg de repository toe via **HACS** → rechtsboven **⋮** → **Custom repositories**, categorie **Integration**:
+
+```text
+https://github.com/rafverbiest/homeassistant_b-logicx
+```
+
 ## Handmatig (zonder HACS)
 
 1. Kopieer de map `custom_components/b_logicx` naar je HA-`config/custom_components/`-directory.
 2. Herstart Home Assistant.
-3. Voeg de integratie toe zoals hierboven (stap 6–7).
+3. Voeg de integratie toe zoals hierboven (stap 3–4).
 
 ## Eerste configuratie
 
 Na toevoegen van de integratie:
 
-- Stel **adressen** in via de opties-UI (toevoegen / bewerken / verwijderen), of  
-- Importeer een YAML-bestand ([YAML](/YAML.html), sjabloon: `custom_components/b_logicx/flow/template.yaml`).
-- Nieuwe feature: autodetectie van de bus gateway en de busadressen. 
+- Stel **adressen** in via de opties-UI (toevoegen / bewerken / verwijderen), of
+- importeer ze: YAML ([YAML](/YAML.html)), of eenmalig uit BHS of uit een BLConfig-database (FDB). BHS en FDB zijn experimenteel.
 
 Optioneel later: zet de Virtuele Status Module en de TCP bus repeater aan in de **integratie-instellingen** — zie [SoftM](/SoftM.html) en [Bus-repeater](/Bus-repeater.html).
