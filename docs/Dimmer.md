@@ -3,7 +3,7 @@ layout: default
 lang: nl
 title: "Dimmer"
 description: "Een dimmer als lamp, met schuifregelaar en korte aan/uit-puls."
-last_modified_at: 2026-10-24
+last_modified_at: 2026-11-25
 alternate: /Dimmer-en.html
 permalink: /Dimmer.html
 ---
@@ -42,6 +42,8 @@ Een goed niveau zoeken door de knop ingedrukt te houden is geen prettige dagelij
 | Memo | `remembers_level` | uit |
 | Neemt deel aan sferen | `participates_in_moods` | aan |
 | Vraag de stand bij start | `check_status` | uit |
+
+Een import uit FDB vult Memo en "Neemt deel aan sferen" vanuit het databasebestand. Sfeer enkel aan komt op de Sfeer-kamer.
 
 Memo wil zeggen dat de module het dimniveau onthoudt bij uit. Staat `check_status` uit, dan toont Home Assistant na een herstart de laatste aan/uit-stand en het laatste percentage. Aanzetten vraagt de bus alleen naar aan of uit, want het percentage kan door technische limitaties in B-Logicx niet opgevraagd worden.
 

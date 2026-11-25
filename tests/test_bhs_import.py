@@ -530,6 +530,101 @@ def test_sfeer_groups_sdim_and_skips_stop_reset_record():
     assert "record" in leftover_text
 
 
+def test_fdb_flags_set_memo_participation_and_room_on_only():
+    members = [
+        {
+            "memberID": "mood-7",
+            "group": 7,
+            "address": 221,
+            "name": "Reading",
+            "version": "SDIM",
+            "memberType": 19,
+        },
+        {
+            "memberID": "mood-8",
+            "group": 8,
+            "address": 221,
+            "name": "Cinema",
+            "version": "SDIM",
+            "memberType": 19,
+        },
+        {
+            "memberID": "dim-7a",
+            "group": 7,
+            "address": 1,
+            "name": "Table",
+            "version": "DIM1K_15",
+            "memberType": 2,
+            "remembers_level": True,
+            "participates_in_moods": False,
+            "sfeer_on_only": False,
+        },
+        {
+            "memberID": "dim-7b",
+            "group": 7,
+            "address": 2,
+            "name": "Wall",
+            "version": "DIM1K_15",
+            "memberType": 2,
+            "remembers_level": False,
+            "participates_in_moods": True,
+            "sfeer_on_only": True,
+        },
+        {
+            "memberID": "dim-8",
+            "group": 8,
+            "address": 1,
+            "name": "Spot",
+            "version": "DIM1K_15",
+            "memberType": 2,
+            "remembers_level": False,
+            "participates_in_moods": True,
+            "sfeer_on_only": False,
+        },
+    ]
+    result = classify_members(members, {(7, 2)})
+    by_key = {item.key: item for item in result.candidates}
+    assert "dimmer:7.2" not in by_key
+    table = by_key["dimmer:7.1"]
+    assert table.entry["remembers_level"] is True
+    assert table.entry["participates_in_moods"] is False
+    spot = by_key["dimmer:8.1"]
+    assert spot.entry["remembers_level"] is False
+    assert spot.entry["participates_in_moods"] is True
+    assert by_key["sfeer:7"].entry["sfeer_on_only"] is True
+    assert by_key["sfeer:8"].entry["sfeer_on_only"] is False
+    saved = normalize_yaml_entry(by_key["sfeer:7"].entry)
+    assert saved["sfeer_on_only"] is True
+
+
+def test_missing_fdb_flags_keep_the_dimmer_and_room_defaults():
+    members = [
+        {
+            "memberID": "dim",
+            "group": 7,
+            "address": 1,
+            "name": "Table",
+            "version": "DIM1K_15",
+            "memberType": 2,
+        },
+        {
+            "memberID": "mood",
+            "group": 7,
+            "address": 221,
+            "name": "Reading",
+            "version": "SDIM",
+            "memberType": 19,
+        },
+    ]
+    result = classify_members(members)
+    by_key = {item.key: item for item in result.candidates}
+    dimmer = normalize_yaml_entry(by_key["dimmer:7.1"].entry)
+    room = normalize_yaml_entry(by_key["sfeer:7"].entry)
+    assert dimmer["remembers_level"] is False
+    assert dimmer["participates_in_moods"] is True
+    assert room["sfeer_on_only"] is False
+
+
 def test_type19_control_addresses_are_dropped():
     members = []
     for group, mood in ((7, "Reading"), (8, "Cinema")):

@@ -3,7 +3,7 @@ layout: default
 lang: nl
 title: "Configuratie"
 description: "Adrestypes, de optieschermen, en YAML-import."
-last_modified_at: 2026-11-16
+last_modified_at: 2026-11-25
 alternate: /Configuration.html
 permalink: /Configuratie.html
 ---
@@ -18,7 +18,7 @@ Adres detecteren luistert hoogstens 30 seconden. Een RLM of SoftM zet je aan of 
 
 Importeren uit BHS (experimenteel) leest eenmalig de ledenlijst op de BHS (poort 10014) en voegt de aangevinkte modules toe.
 
-Importeren uit FDB (experimenteel) uploadt eenmalig het databasebestand van BLConfig (.fdb). Het bestand wordt gelezen en niet bewaard. Daarna volgt hetzelfde vinkjesscherm.
+Importeren uit FDB (experimenteel) uploadt eenmalig het databasebestand van BLConfig (.fdb). Het bestand wordt gelezen en niet bewaard. Daarna volgt hetzelfde vinkjesscherm. De import vult ook Memo in, of de dimmer aan sferen deelneemt, en Sfeer enkel aan op de kamer.
 
 ![Adres detecteren, luisterend naar Set of Reset.](/images/detect-address.png)
 

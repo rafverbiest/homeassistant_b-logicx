@@ -113,8 +113,9 @@ def _member_row(
     member_id: str,
     flags: int = 0,
     incomplete_prefix: bool = False,
+    params: tuple[int, int, int] | None = None,
 ) -> bytes:
-    raw = bytearray(104)
+    raw = bytearray(116 if params is not None else 104)
 
     def varying(offset: int, text: str) -> None:
         encoded = text.encode("ascii")
@@ -127,21 +128,26 @@ def _member_row(
     struct.pack_into("<i", raw, 76, address)
     varying(80, version)
     struct.pack_into("<i", raw, 100, member_type)
+    if params is not None:
+        for index, value in enumerate(params):
+            struct.pack_into("<i", raw, 104 + 4 * index, value)
     payload = bytes(raw)
     if incomplete_prefix:
         payload = b"\x00" * 13 + payload
     return _record(payload, flags=flags)
 
 
-def _format_blob() -> bytes:
-    fields = (
+def _format_blob(with_params: bool = False) -> bytes:
+    fields = [
         (3, 32, 4),
         (3, 32, 38),
         (9, 4, 72),
         (9, 4, 76),
         (3, 16, 80),
         (9, 4, 100),
-    )
+    ]
+    if with_params:
+        fields.extend(((9, 4, 104), (9, 4, 108), (9, 4, 112)))
     blob = bytearray(2 + 12 * len(fields))
     struct.pack_into("<H", blob, 0, len(fields))
     for number, (dtype, length, offset) in enumerate(fields):
@@ -181,7 +187,7 @@ def _header(ods: int = 0x800C, flags: int = 0x10, page_size: int = 8192) -> byte
     return page
 
 
-def _database() -> bytes:
+def _database(with_params: bool = False, members: list[bytes] | None = None) -> bytes:
     field_rows = [
         _field_row(name, "RDB$RELATIONS", field_id)
         for name, field_id in _CATALOG_FIELDS.items()
@@ -189,6 +195,11 @@ def _database() -> bytes:
     field_rows.extend(
         _field_row(name, "MEMBERS", field_id) for name, field_id in _MEMBER_FIELDS
     )
+    if with_params:
+        field_rows.extend(
+            _field_row(name, "MEMBERS", field_id)
+            for name, field_id in (("PARAM3", 6), ("PARAM4", 7), ("PARAM5", 8))
+        )
     pages = [
         _header(),
         _pointer(0, [2]),
@@ -207,10 +218,12 @@ def _database() -> bytes:
         _pointer(128, [10]),
         _data(6, [_relation_row(6, "RDB$RELATIONS"), _relation_row(128, "MEMBERS")]),
         _data(5, field_rows),
-        _data(8, [_format_row(), _blob_slot(_format_blob())]),
+        _data(8, [_format_row(), _blob_slot(_format_blob(with_params))]),
         _data(
             128,
-            [
+            members
+            if members is not None
+            else [
                 _member_row(2, 1, "spots tv", "RLM_4", 1, "m-rlm"),
                 _member_row(4, 10, "lamp", "DIM1K_1", 2, "m-dim"),
                 _member_row(9, 9, "gone", "RLM_4", 1, "m-gone", flags=1),
@@ -269,3 +282,25 @@ def test_synthetic_members_reach_the_checklist():
     assert spare.entry["name"] == "spare"
     assert spare.label == "7.4 spare* — SoftM"
     assert "*" not in spare.entry["name"]
+    assert "remembers_level" not in members[0]
+
+
+def test_param_checkboxes_become_the_three_options():
+    # PARAM3, PARAM4, PARAM5, in that order. -1 is on. 1 is not.
+    data = _database(
+        with_params=True,
+        members=[
+            _member_row(7, 1, "Table", "DIM1K_15", 2, "m7", params=(-1, -1, -1)),
+            _member_row(8, 1, "Spot", "DIM1K_15", 2, "m8", params=(0, 1, 0)),
+        ],
+    )
+    members = read_members(data)
+    by_address = {(member["group"], member["address"]): member for member in members}
+    on = by_address[(7, 1)]
+    assert on["sfeer_on_only"] is True
+    assert on["remembers_level"] is True
+    assert on["participates_in_moods"] is False
+    off = by_address[(8, 1)]
+    assert off["sfeer_on_only"] is False
+    assert off["remembers_level"] is False
+    assert off["participates_in_moods"] is True

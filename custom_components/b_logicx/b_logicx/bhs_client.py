@@ -239,6 +239,10 @@ class _Row:
     member_id: str
     # Shown as a trailing * on the checklist name. Not stored on the entity.
     incomplete: bool = False
+    # None means the file did not carry the checkbox. False and True are read.
+    remembers_level: bool | None = None
+    participates_in_moods: bool | None = None
+    sfeer_on_only: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -315,6 +319,33 @@ def _label(
     return f"{loc} — {word}"
 
 
+def _optional_bool(member: dict[str, Any], key: str) -> bool | None:
+    """A checkbox the file actually carried. Missing stays None."""
+    if key not in member:
+        return None
+    return bool(member[key])
+
+
+def _room_on_only(rows: list[_Row], group: int) -> bool | None:
+    """Sfeer enkel aan for one room, taken from the dimmers in that group.
+
+    BLConfig shows one checkbox and writes it onto every dimmer. A file that
+    disagrees is on when any dimmer is on, so Off still sends the group reset.
+    None when no dimmer in the group carried the checkbox.
+    """
+    flags = [
+        row.sfeer_on_only
+        for row in rows
+        if row.group == group
+        and row.member_type == 2
+        and _version_head(row.version) == "dim1k"
+        and row.sfeer_on_only is not None
+    ]
+    if not flags:
+        return None
+    return any(flags)
+
+
 def _rows_from_members(members: list[Any]) -> tuple[list[_Row], list[str]]:
     leftover: list[str] = []
     dicts = [m for m in members if isinstance(m, dict)]
@@ -346,6 +377,9 @@ def _rows_from_members(members: list[Any]) -> tuple[list[_Row], list[str]]:
                 member_type=member_type,
                 member_id=member_id,
                 incomplete=bool(member.get("incomplete")),
+                remembers_level=_optional_bool(member, "remembers_level"),
+                participates_in_moods=_optional_bool(member, "participates_in_moods"),
+                sfeer_on_only=_optional_bool(member, "sfeer_on_only"),
             )
         )
     return rows, leftover
@@ -480,6 +514,9 @@ def classify_members(
             },
             pairs=pairs,
         )
+        on_only = _room_on_only(rows, group)
+        if on_only is not None:
+            candidate.entry["sfeer_on_only"] = on_only
         if known.intersection(candidate.pairs):
             result.already.append(candidate.label)
         else:
@@ -532,6 +569,11 @@ def classify_members(
         }
         if kind == "aud":
             entry["controller"] = "bhs"
+        if kind == "dimmer":
+            if row.remembers_level is not None:
+                entry["remembers_level"] = row.remembers_level
+            if row.participates_in_moods is not None:
+                entry["participates_in_moods"] = row.participates_in_moods
         rest.append(
             ImportCandidate(
                 key=f"{kind}:{row.group}.{row.address}",

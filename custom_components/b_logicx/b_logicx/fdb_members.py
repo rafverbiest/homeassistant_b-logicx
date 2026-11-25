@@ -1,9 +1,10 @@
 """Read bus members from a BLConfig Firebird database file.
 
 The file is ODS 12 with 8192-byte pages, the database BLConfig stores
-on disk. Only the MEMBERS relation is returned, and only the columns the
-checklist already understands: group, address, name, version, memberType,
-and memberID. Other tables are ignored.
+on disk. Only the MEMBERS relation is returned. The checklist uses group,
+address, name, version, memberType, and memberID. When the file has the
+columns, Memo, Sfeer participation, and Sfeer enkel aan are returned too.
+Other tables are ignored.
 
 A record Firebird marks incomplete still holds a member. Those rows are
 returned too, with ``incomplete`` set. The checklist uses that only to
@@ -73,6 +74,8 @@ _RELATIONS_FIELD_IDS = {
 }
 
 # MEMBERS column to the getMembers key. NAAM is accepted when NAME is absent.
+# PARAM3, PARAM4, and PARAM5 are the BLConfig checkboxes. -1 means on.
+# They are translated below and are not part of the stored member dict.
 _MEMBER_COLUMNS = {
     "GROUP": "group",
     "ADDRESS": "address",
@@ -81,7 +84,13 @@ _MEMBER_COLUMNS = {
     "VERSION": "version",
     "MEMBERTYPE": "memberType",
     "MEMBERID": "memberID",
+    "PARAM3": "_param3",
+    "PARAM4": "_param4",
+    "PARAM5": "_param5",
 }
+
+# Delphi stores a checked box as -1. Any other integer is off.
+_CHECKBOX_ON = -1
 
 _IDENT = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$")
 
@@ -129,6 +138,13 @@ def read_members(data: bytes) -> list[dict[str, Any]]:
         }
         if incomplete:
             item["incomplete"] = True
+        # Absent columns stay off the dict, so an older file keeps the defaults.
+        if "_param4" in columns:
+            item["remembers_level"] = values.get("_param4") == _CHECKBOX_ON
+        if "_param5" in columns:
+            item["participates_in_moods"] = values.get("_param5") != _CHECKBOX_ON
+        if "_param3" in columns:
+            item["sfeer_on_only"] = values.get("_param3") == _CHECKBOX_ON
         found.append(item)
     if not found:
         raise FdbError("members not found")
