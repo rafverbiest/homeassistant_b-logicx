@@ -3,7 +3,7 @@ layout: default
 lang: en
 title: "Configuration"
 description: "Address types, the option screens, and YAML import."
-last_modified_at: 2026-11-25
+last_modified_at: 2026-12-14
 alternate: /Configuratie.html
 permalink: /Configuration.html
 ---
@@ -16,9 +16,9 @@ Manage addresses in the **integration options** (UI) or via [YAML](/YAML-en.html
 
 Detect an address listens for up to 30 seconds. Turn an RLM or a SoftM on or off. Send a cover up, then down. For a cover, Set is the direction you sent. Reset is the other relay.
 
-Import from BHS (experimental) reads the member list once from the BHS (port 10014) and adds the modules you check.
+Import from BHS reads the member list once from the BHS (port 10014) and adds the modules you check.
 
-Import from FDB (experimental) uploads the BLConfig database file (.fdb) once. The file is read and not stored. The same checklist follows. The import also fills in Memo, whether the dimmer takes part in Sfeer, and Sfeer enkel aan on the room.
+Import from FDB uploads the BLConfig database file (.fdb) once. The file is read and not stored. The same checklist follows. The import also fills in Memo, whether the dimmer takes part in Sfeer, and Sfeer enkel aan on the room.
 
 ![Detect an address, listening for Set or Reset.](/images/detect-address.png)
 

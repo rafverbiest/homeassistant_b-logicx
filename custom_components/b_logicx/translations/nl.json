@@ -43,8 +43,8 @@
           "export_yaml": "YAML exporteren",
           "download_yaml_template": "YAML-sjabloon downloaden",
           "import_yaml": "Importeren uit YAML",
-          "import_bhs": "Importeren uit BHS (Experimenteel)",
-          "import_fdb": "Importeren uit FDB (Experimenteel)"
+          "import_bhs": "Importeren uit BHS",
+          "import_fdb": "Importeren uit FDB"
         },
         "menu_option_descriptions": {
           "add_address": "Vul zelf een groep en een adres in, en kies daarna het type.",

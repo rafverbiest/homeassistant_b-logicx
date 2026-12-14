@@ -43,8 +43,8 @@
           "export_yaml": "Export YAML",
           "download_yaml_template": "Download YAML template",
           "import_yaml": "Import from YAML",
-          "import_bhs": "Import from BHS (experimental)",
-          "import_fdb": "Import from FDB (experimental)"
+          "import_bhs": "Import from BHS",
+          "import_fdb": "Import from FDB"
         },
         "menu_option_descriptions": {
           "add_address": "Enter a group and address yourself, then choose the module type.",

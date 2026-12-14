@@ -3,7 +3,7 @@ layout: default
 lang: en
 title: "Installation"
 description: "Install with HACS or by hand, then add the gateway."
-last_modified_at: 2026-11-23
+last_modified_at: 2026-12-14
 alternate: /Installatie.html
 permalink: /Installation.html
 ---
@@ -44,6 +44,6 @@ https://github.com/rafverbiest/homeassistant_b-logicx
 After adding the integration:
 
 - Configure **addresses** in the options UI (add / edit / remove), or
-- import them: YAML ([YAML](/YAML-en.html)), or once from BHS or from a BLConfig database (FDB). BHS and FDB are experimental.
+- import them: YAML ([YAML](/YAML-en.html)), or once from BHS or from a BLConfig database (FDB).
 
 Optional later: turn on the Virtual Status Module and the TCP bus repeater in **integration settings** — see [SoftM](/SoftM-en.html) and [Bus repeater](/Bus-repeater-en.html).

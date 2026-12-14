@@ -4,7 +4,7 @@ lang: en
 title: B-Logicx for Home Assistant
 head_title: B-Logicx for Home Assistant, without a Home Server
 description: Connect Home Assistant directly to a B-Logicx NWM or NWX. Switches, dimmers, covers and Sfeer, with no B-Logicx Home Server required.
-last_modified_at: 2026-11-21
+last_modified_at: 2026-12-14
 alternate: /
 ---
 
@@ -20,7 +20,7 @@ Custom integration that connects [Home Assistant](https://www.home-assistant.io/
 - **TCP bus repeater** — share the single [NWM](https://b-logicx.be/DataSheet/DS_NWM.pdf) link with [BLConfig](https://b-logicx.be/Manual/BLConfig/HTML/Introductie.html) / blxmonitor  
 - **[RTC](https://b-logicx.be/DataSheet/DS_RTC.pdf)** sync (incl. DST), **[LDM](https://b-logicx.be/DataSheet/DS_LDM.pdf)** light sensor, **[TSM](https://b-logicx.be/DataSheet/DS_TSM.pdf)** thermostat, **[WSM](https://b-logicx.be/DataSheet/DS_WSM.pdf)** wind speed (km/h), **[BM8](https://b-logicx.be/DataSheet/DS_BM8.pdf)** doorbell  
 - **AUD** media players: sources, volume and mute. Tested with a NuVoP through BHS, and with Spotify through Home Assistant.  
-- **Import** addresses from YAML (import and export), or once from the BHS member list or from a BLConfig database (FDB). BHS and FDB are experimental; you check what to add. The FDB file is read and not stored.  
+- **Import** addresses from YAML (import and export), or once from the BHS member list or from a BLConfig database (FDB). You check what to add. The FDB file is read and not stored.  
 
 <img src="/images/integration.png" alt="Integration page with the devices under the gateway." width="1128" height="811">
 
